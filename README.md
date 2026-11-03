@@ -114,6 +114,8 @@ Included skills:
   temporary per-round evidence, and latest Opus/high defaults. Its wrapper tests use a fake CLI and make no model calls.
 - `jbootz-claude-review`: from Codex only, runs Claude Code as an independent,
   read-only reviewer of a diff or plan.
+- `jbootz-crm-local-qa`: crm-web local QA preflight (runtime status, localhost
+  URL, browser session, health check, login); applied before any local QA.
 - `jbootz-crm-web-qa`: executes a crm-web browser QA plan with `agent-browser`
   and verifies persisted state.
 - `jbootz-crm-web-qa-checklist`: writes crm-web QA plans that a person new to
