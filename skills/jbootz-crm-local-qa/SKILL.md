@@ -61,8 +61,6 @@ If automatic approval rejects the action, report the rejected action and reason;
 
 Use the repository's `local-account-login` skill for the seeded credentials. Never reset a seeded user's password through admin. Take a fresh snapshot before using element refs, and refresh it after navigation or a page-changing action. Never reuse refs from a closed browser session.
 
-In headless runs, clicking the submit button does not submit the login form (likewise Add Person and Add Opportunity). Submit with `agent-browser eval "document.querySelector('<form selector>').requestSubmit()"`.
-
 After submitting login, wait for an observable authenticated state: expected app navigation or account identity, with the login form gone. Use a condition wait for that state and then confirm it with a fresh snapshot and the current URL. The app may redirect to `/`; do not assume a tenant path is the only successful landing URL. Do not navigate to the next checklist URL until login is confirmed.
 
 A successful `click`/`press`/`eval` command is not proof of submission, and an unchanged immediate snapshot is not proof of failure. If login does not advance within the allowed wait, inspect the full page, browser errors, and network requests. Determine whether a login POST occurred, what response/redirect followed, and whether client-side validation or an overlay blocked submission. Request capture is also asynchronous: absence from one immediate network read is not conclusive. Avoid exposing passwords, cookies, tokens, or request bodies in evidence. Preserve the user's retry limits; do not replace diagnosis with repeated submissions or declare an outage from an unchanged form.
