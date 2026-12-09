@@ -63,11 +63,22 @@ Use the repository's `local-account-login` skill for the seeded credentials. Nev
 
 After submitting login, wait for an observable authenticated state: expected app navigation or account identity, with the login form gone. Use a condition wait for that state and then confirm it with a fresh snapshot and the current URL. The app may redirect to `/`; do not assume a tenant path is the only successful landing URL. Do not navigate to the next checklist URL until login is confirmed.
 
+In headless agent-browser, clicking "Log in to Wealthbox" or pressing Enter has been observed to send no login POST, and `requestSubmit()` has sometimes produced only `GET /passwordless_login`. If the network log shows no `POST /users/login`, submit the native form directly: `agent-browser eval '(() => { document.querySelector("input[type=password]").form.submit(); return "ok"; })()'`, then wait for `networkidle` and confirm that the URL left `/login`. The landing URL is the tenant root, such as `/1`.
+
 A successful `click`/`press`/`eval` command is not proof of submission, and an unchanged immediate snapshot is not proof of failure. If login does not advance within the allowed wait, inspect the full page, browser errors, and network requests. Determine whether a login POST occurred, what response/redirect followed, and whether client-side validation or an overlay blocked submission. Request capture is also asynchronous: absence from one immediate network read is not conclusive. Avoid exposing passwords, cookies, tokens, or request bodies in evidence. Preserve the user's retry limits; do not replace diagnosis with repeated submissions or declare an outage from an unchanged form.
 
 Sessions can expire during long runs. Whenever a snapshot shows the sign-in page, log in again and repeat the interrupted step; an expired session is never a reason to mark later cases blocked.
 
 For assistant prompts, confirm that the prompt was submitted, then wait for the reply to finish. Follow the user's wait limit; when none is given, allow up to 60 seconds and inspect progress during that interval. Use completion/content conditions where available, then read the reply and capture evidence. A fixed sleep or a command reporting success does not establish that the reply is complete. If the deadline expires, report the actual pending/error state and continue according to the checklist's failure rules.
+
+## 5a. App and browser mechanics
+
+- Tenant routes need the tenant prefix: `/<tenant_id>/organization_settings/...`. Without it, the request returns 404 or a routing error page. Find a path with `bin/wealthbox exec rails routes 2>/dev/null | rg <name>`; do not guess.
+- All `agent-browser eval` calls on a page share one global scope, so a second `const form` fails with "already declared". Wrap each script in `(() => { ...; return value; })()`.
+- Call JSON endpoints from inside the logged-in page with `fetch`, `credentials: "same-origin"`, and the `X-CSRF-Token` header from `meta[name=csrf-token]`. Do not use host-side HTTP clients.
+- To simulate a stale or forged form field, add a hidden input to the real form and submit it. Read `new FormData(form)` before submitting to prove that the field was sent.
+- Read-only DB checks: run `bin/wealthbox runner '<ruby>' 2>&1 | rg '^\{'` and print one `.inspect` hash. The runner output includes SQL debug lines and compose notices, so filter them out.
+- If the PR's QA plan has an "Agent notes" section, a fixture setup script, or a cleanup script, use them before you build fixtures by hand.
 
 ## 6. Continue the checklist and clean up
 
