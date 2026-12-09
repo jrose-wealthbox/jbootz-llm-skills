@@ -120,6 +120,8 @@ Included skills:
   and verifies persisted state.
 - `jbootz-crm-web-qa-checklist`: writes crm-web QA plans that a person new to
   the app, or a cheap agent, can follow.
+- `jbootz-wb-create-or-update-luna-qa-checklist`: creates or refreshes the QA
+  checklist in a Wealthbox PR description and records the reviewed commit.
 - `jbootz-gist-code-explainer`: publishes a repository or code explainer as a
   secret GitHub Gist.
 - `jbootz-gist-pr-explainer`: publishes a terse, teammate-facing PR explainer
