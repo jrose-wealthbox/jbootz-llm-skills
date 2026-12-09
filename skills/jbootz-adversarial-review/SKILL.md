@@ -69,6 +69,43 @@ Did other architectural approaches exist? Does the PR description or other docum
 
 Consider other architectural approaches and compare/contrast them to the one chosen in terms of code complexity, performance, and code maintainability. Would any of them have been preferable to the one chosen?
 
+Here are examples of common architectural issues to look for. You are not limited to this list.
+
+### General
+
+- Circular dependencies: Modules depend on each other cyclically, preventing isolated changes and testing.
+- Weak boundaries: Unrelated features share internals; business rules lack clear ownership.
+- Misplaced dependencies: Domain logic depends on UI, transport, or vendor implementation details.
+- Excessive abstraction: God objects, pass-through layers, or generic frameworks obscure behavior and increase change cost.
+- Undefined consistency: Atomicity, concurrency, retries, and partial-failure recovery are unspecified.
+- Dead code: Code that no longer has any callers
+- Duplicated logic: Logic in more than one place. Look within as well as outside of the current changeset.
+- N+1 query patterns
+
+### Rails-specific
+
+- Scattered workflows: Controllers, models, jobs, and callbacks implement conflicting versions of the same operation.
+- Hidden callback orchestration: Persistence unexpectedly triggers unrelated workflows or external side effects.
+- Weak integrity guarantees: Critical invariants rely on validations without database constraints or concurrency controls.
+- Implicit context and authorization: Tenant/user globals or inconsistent scoping make correctness depend on the entry point.
+- Unsafe asynchronous boundaries: Jobs race commits, assume single execution, or lack durable delivery and recovery.
+
+### React-specific
+
+- Competing state owners: Components, contexts, stores, and caches independently own the same data.
+- Redundant state: Stored derived values and overlapping flags permit inconsistent or impossible states.
+- Effect-driven workflows: Effect chains coordinate internal state or user actions through implicit ordering.
+- Excessive responsibility: Components, hooks, or contexts combine unrelated policy, fetching, state, and presentation.
+- Uncontrolled async lifecycles: Stale responses, missing cleanup, or unstable identity corrupt or reset state.
+
+### Rails + React-specific
+
+- Leaky API contracts: Frontend code depends on database structure, Rails internals, or inconsistent payload semantics.
+- Split business authority: Client and server duplicate policy; enforcement depends on client behavior.
+- Browser-owned transactions: Multi-request business operations leave partial state when requests fail or navigation interrupts.
+- Broken reconciliation: Drafts, caches, optimistic updates, and server state lack explicit synchronization rules.
+- Deployment coupling: API changes assume all browser clients update immediately; old tabs cannot coexist safely.
+
 ## 5. Hunt for problems
 
 Cover what the change can affect, not only the lines it touches:
@@ -80,10 +117,11 @@ Cover what the change can affect, not only the lines it touches:
 - **Simplification:** code that can be removed, collapsed, or replaced by an existing helper without changing behavior; indirection with a single caller and no useful seam.
 - **Tests:** whether specs would fail if the bug they target came back; missing negative and regression cases; specs that are redundant, only test the framework, or only assert that a constant or class exists.
 - **Readability:** names, control flow, and comments, using the `jbootz-human-readability` criteria. Report readability separately from bugs, with exact before/after snippets.
+- **Architecture:** are responsibilities in the right places? have we avoided introducing cyclical dependencies between components?
 
 ## 6. Verify and classify every bug
 
-- Prove each bug with a failing spec, a script, or a precise trace through the code. Delete throwaway specs and scripts when done, and restore any files a test run rewrote.
+- Prove each non-architecture bug with a failing spec, a script, or a precise trace through the code. Delete throwaway specs and scripts when done, and restore any files a test run rewrote.
 - Before assigning severity or blocker status, verify that users can reach the defect through a current UI/API path or existing stored state. State any unverified prerequisite and qualify the impact; do not call an unproven scenario a current blocker.
 - Classify each bug, with evidence:
   - **Introduced by this branch:** absent or behaving correctly on the base.
