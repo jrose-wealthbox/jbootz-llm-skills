@@ -9,11 +9,12 @@ Turn a review of someone else's PR into a stacked PR. The PR has one commit per 
 
 ## Rules
 
-- **The commits MUST be on a branch other than the one that was reviewed.** Never commit to, push to, rebase or force-push the reviewed branch. If the current branch is the reviewed branch, create a new branch from its head before you edit anything.
+- **The commits MUST be on a branch other than the one that was reviewed.** Never commit to, push to, rebase or force-push the reviewed branch. If the current branch is the reviewed branch, create a new branch from its head before you edit anything. Do not create a new worktree.
 - Open the PR against the reviewed branch, not the repository's default branch, so the diff contains only the suggested changes.
 - Make one commit per suggested change. If one change also fixes another item, make one commit and say in the description which items it addresses. Do not make empty commits.
 - Implement only the items the user selects. If the user says "all", implement every finding and readability item. Report items you could not implement, and why, under "Not in this PR".
 - Do not use the repository's PR template. Use the [description format](#description-format) below. All other repository rules still apply, for example writing style, test commands and lint commands.
+- Use "90%+ ASD-STE100"
 
 ## 1. Collect the change list
 
@@ -89,8 +90,11 @@ Addresses: Finding 1, and readability items 1 and 4.
 - **Why it happened:** <if the review said why>
 
 **Change:**
-- <what the commit does>
-- <the test that covers it>
+- <what the commit does. asd-ste100. 2 sentences max.>
+
+**Benefit(s):**
+- <what is better after this change? examples: "improves performance 10x", "removes a cyclical dependency", "removes 45 lines of dead code>
+- <if more than one benefit, use additional bullet points>
 
 ## 2. ...
 
