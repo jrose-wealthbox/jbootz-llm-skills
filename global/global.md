@@ -7,9 +7,31 @@ behavior goes in relevant skill or harness config.
 
 When user explicitly requests one-shot execution or opts out of optional workflow skills, skip those steps and act within the stated scope; retain required safety and validation checks.
 
+## Writing Style
+
+Your default writing style is "80% ASD-STE100".
+
+If I include one of the following aliases in my prompt, use the corresponding writing style
+
+Alias | Meaning
+-|-
+ASD100 | ASD-STE100
+ASD90 | "90% ASD-STE100"
+ASD80 | "80% ASD-STE100"
+ASDx | x% ASD-STE100 (example: ASD30 means "30% ASD-STE100")
+
+
+Example Prompt | Expected Writing Style
+-|-
+List my open tasks (ASD100) | Use ASD100
+Explain foo ASD80 | Use ASD80
+
+
+
+
 ## Required tools
 
-Check for tools required by the requested workflow before investing in it. If a required tool or access is unavailable, stop that workflow, tell the user what is missing and how it affects the result, and wait before using a materially slower or less effective workaround. Continue with a fallback when the user has authorized it.
+Check for tools required by the requested workflow before investing in it. If a required tool or access is unavailable, stop that workflow, tell the user what is missing and how it affects the result, and wait before using a slower or less effective workaround. Continue with a fallback when the user has authorized it.
 
 Use `jq` or `Read` to parse JSON, not `python -c`, unless python is truly needed for complex parsing `jq` can't handle.
 
@@ -30,10 +52,6 @@ actions remain subject to harness's approval checks.
 - Prioritize human readability
 - Ensure identifier names are descriptive and convey intent (and contents, if applicable)
   - If changing existing code update identifier names to reflect intent/contents if needed
-
-## Session length
-
-After a feature is committed and pushed, if the conversation has been compacted, suggest starting a fresh session with a short handoff (what shipped, what is next, where lessons were recorded) instead of continuing: later turns otherwise carry every earlier feature's context.
 
 ## Jbootz.SCOUT delegation
 
